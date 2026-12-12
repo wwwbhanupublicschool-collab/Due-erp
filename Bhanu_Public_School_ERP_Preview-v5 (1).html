@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhanu Public School - Student, Fee &amp; Transport ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 0%, rgba(101, 54, 181, 0.12), transparent 34%),
+        radial-gradient(ellipse at 100% 20%, rgba(244, 189, 80, 0.14), transparent 28%),
+        linear-gradient(135deg, #f7f6fc 0%, #eef1fb 52%, #fbf8f1 100%);
+      color: #18213d;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printableReceipt, #printableReceipt * { visibility: visible; }
+      #printableReceipt {
+        position: absolute; left: 0; top: 0; width: 100%;
+        margin: 0; padding: 20px; box-shadow: none; border: none;
+      }
+    }
+  </style>
+
+  <meta name="theme-color" content="#1e1b4b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bhanu ERP" />
+  <link rel="manifest" id="bpsManifestLink" />
+  <link rel="apple-touch-icon" id="bpsAppleIcon" />
+
+</head>
+<body class="min-h-screen pb-24">
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden max-w-sm w-[92%] bg-indigo-950 text-amber-300 px-4 py-3 rounded-2xl shadow-2xl border border-amber-400 text-xs font-bold flex items-center justify-between gap-2">
+    <span id="toastMsg">Done</span>
+    <button type="button" onclick="hideToast()" class="text-white font-black px-1">✕</button>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-950 via-indigo-950 to-purple-900 text-white p-4 shadow-lg sticky top-0 z-40 border-b-2 border-amber-400/80 flex items-center justify-between">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="resetToFocusSearch()">
+      <div class="w-11 h-11 bg-slate-900 border-2 border-amber-400 rounded-full flex items-center justify-center font-extrabold text-xs text-amber-400 flex-shrink-0">
+        BPS
+      </div>
+      <div>
+        <h1 class="text-base font-extrabold tracking-tight">BHANU PUBLIC SCHOOL</h1>
+        <p class="text-[11px] text-indigo-200">Gadala, Rajahmundry • Student, Fee &amp; Transport ERP</p>
+      </div>
+    </div>
+    <button type="button" id="resetSearchModeBtn" onclick="resetToFocusSearch()" class="hidden bg-slate-900/80 hover:bg-slate-900 text-amber-300 border border-amber-400/50 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
+      🔍 Search Only
+    </button>
+  </header>
+
+  <main class="max-w-xl mx-auto p-4 space-y-4">
+
+    <!-- Install App Shortcut Bar -->
+    <div id="installAppBar" class="bg-gradient-to-r from-indigo-950 to-purple-900 text-white rounded-2xl p-3.5 shadow-md border border-amber-400/70 flex items-center justify-between gap-2.5">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold text-amber-300">📲 Install App Shortcut</div>
+        <p id="installAppStatusText" class="text-[11px] text-indigo-100">Add Bhanu Public School ERP as a home-screen app shortcut</p>
+      </div>
+      <button type="button" id="installAppBtn" onclick="triggerInstallApp()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-2 px-3.5 rounded-xl text-xs shadow flex-shrink-0">
+        ⬇️ Install App
+      </button>
+    </div>
+
+    <!-- Top Import Data Bar -->
+    <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-indigo-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <div class="min-w-0">
+        <div class="text-xs font-extrabold text-indigo-950">📤 Import Data</div>
+        <p id="topImportStatusText" class="text-[11px] text-slate-500 truncate">Select CSV file from WhatsApp or Files (adds new students, keeps existing)</p>
+      </div>
+      <label for="topCsvImportInput" class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2 px-3.5 rounded-xl text-xs shadow cursor-pointer text-center flex-shrink-0">
+        📂 Import Data
+        <input type="file" id="topCsvImportInput" accept=".csv,text/csv" onchange="importFromCSV(event)" class="hidden" />
+      </label>
+    </div>
+
+    <!-- VIEW 1: STUDENTS -->
+    <section id="view-search" class="view-section space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="text-base font-extrabold text-indigo-950">🔍 Enter the Student Name</h2>
+          <span id="launchModeBadge" class="text-[10px] font-bold bg-indigo-50 text-indigo-900 px-2.5 py-0.5 rounded-full">Quick Lookup</span>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">Type Student Name, Roll No, Class, Route, or Mobile Number</p>
+        <div class="relative">
+          <input type="text" id="searchInput" oninput="handleSearchInput()" placeholder="Enter the Student Name (e.g., Sai Charan)..."
+            class="w-full px-4 py-3.5 pr-10 border-2 border-indigo-200 focus:border-indigo-700 rounded-xl text-sm outline-none" />
+          <button type="button" id="clearSearchBtn" onclick="clearSearchInput()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 font-bold text-sm p-1">✕</button>
+        </div>
+        <div id="initialQuickActions" class="mt-4 pt-3.5 border-t border-slate-100 flex gap-2">
+          <button type="button" onclick="revealDirectory('all')" class="flex-1 bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow">
+            👥 View All Students
+          </button>
+          <button type="button" onclick="revealDirectory('due')" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2.5 px-3 rounded-xl text-xs">
+            🔴 Due List &amp; Reminders
+          </button>
+        </div>
+      </div>
+
+      <div id="expandedDirectorySection" class="hidden space-y-4">
+        <div class="grid grid-cols-3 gap-3">
+          <div onclick="setFeeFilter('all')" class="cursor-pointer bg-white p-3 rounded-2xl text-center shadow-sm border border-slate-100">
+            <div id="statTotal" class="text-lg font-black text-indigo-950">0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Total Students</div>
+          </div>
+          <div onclick="setFeeFilter('paid')" class="cursor-pointer bg-white p-3 rounded-2xl text-center shadow-sm border border-slate-100">
+            <div id="statCollected" class="text-lg font-black text-emerald-600">₹0</div>
+            <div class="text-[11px] font-semibold text-slate-500">Fee Collected</div>
+          </div>
+          <div onclick="setFeeFilter('due')" class="cursor-pointer bg-white p-3 rounded-2xl text-center shadow-sm border-2 border-rose-100">
+            <div id="statDue" class="text-lg font-black text-rose-600">₹0</div>
+            <div class="text-[11px] font-bold text-rose-700">Balance Due</div>
+          </div>
+        </div>
+
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 space-y-2.5">
+          <div class="flex bg-slate-100 p-1 rounded-xl gap-1">
+            <button type="button" id="filterBtn-all" onclick="setFeeFilter('all')" class="fee-filter-btn flex-1 py-2 px-2 rounded-lg text-[11px] font-bold bg-indigo-900 text-white">
+              All (<span id="countAll">0</span>)
+            </button>
+            <button type="button" id="filterBtn-due" onclick="setFeeFilter('due')" class="fee-filter-btn flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-slate-600">
+              Due Only 🔴 (<span id="countDue">0</span>)
+            </button>
+            <button type="button" id="filterBtn-paid" onclick="setFeeFilter('paid')" class="fee-filter-btn flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-slate-600">
+              Paid 🟢 (<span id="countPaid">0</span>)
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="studentClassFilter" class="text-[11px] font-bold text-slate-500 whitespace-nowrap">Filter Class:</label>
+            <select id="studentClassFilter" onchange="applyStudentFilters()" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 outline-none">
+              <option value="ALL">All Classes</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="studentContainer" class="space-y-3.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ADD STUDENT -->
+    <section id="view-add" class="view-section hidden">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <h2 class="text-base font-bold text-indigo-950 mb-1">➕ Add New Student Record</h2>
+        <p class="text-xs text-slate-500 mb-4">Includes tuition fee, extra charges, transport route, and initial payment</p>
+        <form id="addStudentForm" onsubmit="handleAddNewStudent(event)" class="space-y-3">
+          <div>
+            <label for="addName" class="block text-xs font-semibold text-slate-700 mb-1">Student Full Name *</label>
+            <input type="text" id="addName" required placeholder="e.g., K. Sai Charan" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="addClass" class="block text-xs font-semibold text-slate-700 mb-1">Class *</label>
+              <input type="text" id="addClass" list="classSuggestionsList" required placeholder="Nursery to Inter 2nd Year" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm outline-none" />
+            </div>
+            <div>
+              <label for="addRoll" class="block text-xs font-semibold text-slate-700 mb-1">Roll No *</label>
+              <input type="text" id="addRoll" required placeholder="e.g., BPS-1006" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="addParent" class="block text-xs font-semibold text-slate-700 mb-1">Parent Name *</label>
+              <input type="text" id="addParent" required placeholder="Parent Name" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm outline-none" />
+            </div>
+            <div>
+              <label for="addMobile" class="block text-xs font-semibold text-slate-700 mb-1">Parent Mobile *</label>
+              <input type="tel" id="addMobile" required placeholder="9849800385" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm outline-none" />
+            </div>
+          </div>
+          <div>
+            <label for="addAddress" class="block text-xs font-semibold text-slate-700 mb-1">Home Address *</label>
+            <input type="text" id="addAddress" required placeholder="Gadala, Rajahmundry" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm outline-none" />
+          </div>
+
+          <div class="bg-amber-50/80 border border-amber-300 rounded-xl p-3 space-y-2.5">
+            <div class="text-xs font-extrabold text-amber-950">🚌 Transport Details (From → To)</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="addRouteFrom" class="block text-[11px] font-semibold text-slate-700 mb-1">From (Pickup Point)</label>
+                <input type="text" id="addRouteFrom" placeholder="e.g., Gadala" class="w-full p-2 border border-amber-300 rounded-xl text-xs bg-white outline-none" />
+              </div>
+              <div>
+                <label for="addRouteTo" class="block text-[11px] font-semibold text-slate-700 mb-1">To (Drop / School)</label>
+                <input type="text" id="addRouteTo" placeholder="e.g., Bhanu Public School" class="w-full p-2 border border-amber-300 rounded-xl text-xs bg-white outline-none" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="addTransportFee" class="block text-[11px] font-semibold text-slate-700 mb-1">Transport Fee Price (₹)</label>
+                <input type="number" id="addTransportFee" oninput="updateAddGrandTotalPreview()" value="0" min="0" class="w-full p-2 border border-amber-300 rounded-xl text-xs bg-white outline-none" />
+              </div>
+              <div>
+                <label for="addTransportPaid" class="block text-[11px] font-semibold text-slate-700 mb-1">Transport Paid Now (₹)</label>
+                <input type="number" id="addTransportPaid" oninput="updateAddGrandTotalPreview()" value="0" min="0" class="w-full p-2 border border-amber-300 rounded-xl text-xs bg-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label for="addRouteNote" class="block text-[11px] font-semibold text-slate-700 mb-1">Bus / Route Note</label>
+              <input type="text" id="addRouteNote" placeholder="e.g., Bus No. 4 - Morning 8:00 AM" class="w-full p-2 border border-amber-300 rounded-xl text-xs bg-white outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="addTuitionFee" class="block text-[11px] font-semibold text-slate-700 mb-1">Tuition Fee (₹) *</label>
+              <input type="number" id="addTuitionFee" oninput="updateAddGrandTotalPreview()" required placeholder="24000" min="0" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+            </div>
+            <div>
+              <label for="addExtraFee" class="block text-[11px] font-semibold text-slate-700 mb-1">Extra Charges (₹)</label>
+              <input type="number" id="addExtraFee" oninput="updateAddGrandTotalPreview()" value="0" min="0" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+            </div>
+            <div>
+              <label for="addPaidFee" class="block text-[11px] font-semibold text-slate-700 mb-1">Tuition Paid (₹) *</label>
+              <input type="number" id="addPaidFee" oninput="updateAddGrandTotalPreview()" required placeholder="20000" min="0" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+            </div>
+          </div>
+
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 flex items-center justify-between text-xs">
+            <span class="font-bold text-indigo-950">Grand Total (Tuition + Extra + Transport):</span>
+            <span id="addGrandTotalDisplay" class="text-sm font-black text-indigo-900">₹0</span>
+          </div>
+
+          <button type="submit" class="w-full bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-3.5 rounded-xl text-sm shadow">
+            Save Student Record
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALL PAYMENT HISTORIES (FEE PAYMENT HISTORY + TRANSPORT PAYMENT HISTORY) -->
+    <section id="view-transactions" class="view-section hidden space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-indigo-950">📜 Fee &amp; Transport Payment History</h2>
+          <span id="totalTxnBadge" class="bg-indigo-100 text-indigo-900 text-xs font-bold px-2.5 py-0.5 rounded-full">0 Txns</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="histTab-fee" onclick="setHistoryCategoryFilter('fee')" class="hist-cat-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-indigo-900 text-white">
+            🎓 Fee Payment History
+          </button>
+          <button type="button" id="histTab-transport" onclick="setHistoryCategoryFilter('transport')" class="hist-cat-btn py-2 px-2 rounded-lg text-[11px] font-bold text-slate-600">
+            🚌 Transport Payment History
+          </button>
+        </div>
+        <div id="historySummaryBanner" class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-xs flex items-center justify-between">
+          <span id="historySummaryLabel" class="font-bold text-indigo-950">Total Fee Paid:</span>
+          <span id="historySummaryTotal" class="font-black text-emerald-700">₹0</span>
+        </div>
+        <input type="text" id="txnSearchInput" oninput="renderAllTransactions()" placeholder="Filter by student name, route, date, or receipt #..."
+          class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+      </div>
+      <div id="allTransactionsList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VIEW 4: ADMIN -->
+    <section id="view-admin" class="view-section hidden space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-3">
+        <h2 class="text-base font-bold text-indigo-950">⚙️ Share, Import &amp; Export</h2>
+        <button type="button" onclick="shareTheStudentData()" class="w-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm shadow">
+          📤 Share the Student Data
+        </button>
+        <div class="border-2 border-dashed border-indigo-300 bg-indigo-50/50 rounded-xl p-3.5 space-y-2">
+          <label for="csvImportInput" class="block text-xs font-extrabold text-indigo-950">📥 Import Student Fee CSV</label>
+          <input type="file" id="csvImportInput" accept=".csv,text/csv" onchange="importFromCSV(event)"
+            class="block w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-900 file:text-white cursor-pointer" />
+          <p id="csvImportStatus" class="text-[11px] font-semibold text-indigo-800"></p>
+        </div>
+        <button type="button" onclick="exportToCSV()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl text-sm shadow">
+          📥 Download Student Fee Report (CSV)
+        </button>
+        <button type="button" onclick="resetDefaultData()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl text-sm shadow">
+          🔄 Reset Sample Records
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-2.5 px-3 flex justify-around shadow-lg z-40">
+    <button type="button" data-tab="search" onclick="switchTab('search')" class="nav-btn flex flex-col items-center text-indigo-900 font-bold text-[11px] gap-1">
+      <span class="text-lg">🔍</span><span>Students</span>
+    </button>
+    <button type="button" data-tab="add" onclick="switchTab('add')" class="nav-btn flex flex-col items-center text-slate-400 font-semibold text-[11px] gap-1">
+      <span class="text-lg">➕</span><span>Add Student</span>
+    </button>
+    <button type="button" data-tab="transactions" onclick="switchTab('transactions')" class="nav-btn flex flex-col items-center text-slate-400 font-semibold text-[11px] gap-1">
+      <span class="text-lg">📜</span><span>History</span>
+    </button>
+    <button type="button" data-tab="admin" onclick="switchTab('admin')" class="nav-btn flex flex-col items-center text-slate-400 font-semibold text-[11px] gap-1">
+      <span class="text-lg">⚙️</span><span>Admin</span>
+    </button>
+  </nav>
+
+  <!-- PAY FEE MODAL -->
+  <div id="payModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3">
+      <h3 id="modalTitle" class="text-base font-bold text-indigo-950">Record Fee Payment</h3>
+      <p id="modalSubtitle" class="text-xs text-slate-500"></p>
+      <div>
+        <label for="modalNewPayment" class="block text-xs font-semibold text-slate-700 mb-1">Amount to Pay (₹) *</label>
+        <input type="number" id="modalNewPayment" min="1" placeholder="e.g., 5000" class="w-full p-3 border-2 border-indigo-200 rounded-xl text-sm font-bold outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="modalPayMode" class="block text-xs font-semibold text-slate-700 mb-1">Mode</label>
+          <select id="modalPayMode" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+            <option value="Cash">Cash</option>
+            <option value="UPI / PhonePe / GPay">UPI / PhonePe / GPay</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+        <div>
+          <label for="modalPayDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+          <input type="date" id="modalPayDate" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs" />
+        </div>
+      </div>
+      <div>
+        <label for="modalPayNote" class="block text-xs font-semibold text-slate-700 mb-1">Note</label>
+        <input type="text" id="modalPayNote" placeholder="e.g., Term 2 Tuition" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs" />
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closePayModal()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancel</button>
+        <button type="button" onclick="saveFeeUpdate()" class="flex-1 bg-indigo-900 text-white font-bold py-2.5 rounded-xl text-xs">Save Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD EXTRA ADDITIONAL CHARGES MODAL -->
+  <div id="extraChargeModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 border border-purple-300">
+      <h3 class="text-base font-extrabold text-purple-950">➕ Add Extra Additional Charges</h3>
+      <p id="extraChargeSubtitle" class="text-xs text-slate-500"></p>
+      <div>
+        <label for="extraChargeTitle" class="block text-xs font-semibold text-slate-700 mb-1">Charge Title / Reason *</label>
+        <input type="text" id="extraChargeTitle" placeholder="e.g., Books, Uniform, ID Card, Lab, Exam" class="w-full p-2.5 border border-purple-300 rounded-xl text-xs outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="extraChargeAmount" class="block text-xs font-semibold text-slate-700 mb-1">Amount (₹) *</label>
+          <input type="number" id="extraChargeAmount" min="1" placeholder="e.g., 1500" class="w-full p-2.5 border-2 border-purple-300 rounded-xl text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label for="extraChargeDate" class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+          <input type="date" id="extraChargeDate" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs" />
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeExtraChargeModal()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancel</button>
+        <button type="button" onclick="saveExtraCharge()" class="flex-1 bg-purple-800 hover:bg-purple-900 text-white font-bold py-2.5 rounded-xl text-xs">Add Charge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSPORT PAY MODAL -->
+  <div id="transportPayModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 border border-amber-300">
+      <h3 class="text-base font-extrabold text-amber-950">🚌 Pay Transport Fee (Minus Deduction)</h3>
+      <p id="transportPaySubtitle" class="text-xs text-slate-500"></p>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs flex justify-between">
+        <span>Transport Price: <strong id="tpTotalVal">₹0</strong></span>
+        <span>Deducted: <strong id="tpPaidVal" class="text-rose-600">-₹0</strong></span>
+        <span>Due: <strong id="tpDueVal" class="text-indigo-900">₹0</strong></span>
+      </div>
+      <div>
+        <label for="tpAmount" class="block text-xs font-semibold text-slate-700 mb-1">Transport Payment Amount (₹) * (e.g., 14000)</label>
+        <input type="number" id="tpAmount" min="1" placeholder="14000" class="w-full p-3 border-2 border-amber-300 rounded-xl text-sm font-bold outline-none" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="tpMode" class="block text-xs font-semibold text-slate-700 mb-1">Payment Mode</label>
+          <select id="tpMode" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs bg-white">
+            <option value="Cash">Cash</option>
+            <option value="UPI / PhonePe / GPay">UPI / PhonePe / GPay</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+        <div>
+          <label for="tpDate" class="block text-xs font-semibold text-slate-700 mb-1">Date Paid</label>
+          <input type="date" id="tpDate" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs" />
+        </div>
+      </div>
+      <div>
+        <label for="tpNote" class="block text-xs font-semibold text-slate-700 mb-1">Note</label>
+        <input type="text" id="tpNote" placeholder="e.g., Bus Fee Installment" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs" />
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeTransportPayModal()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancel</button>
+        <button type="button" onclick="saveTransportPayment()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Apply Minus (-₹)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT TRANSPORT ROUTE & FEE MODAL -->
+  <div id="transportEditModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 border border-indigo-200">
+      <h3 class="text-base font-extrabold text-indigo-950">✏️ Edit Route &amp; Transport Fee</h3>
+      <p id="teSubtitle" class="text-xs text-slate-500"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="teFrom" class="block text-xs font-semibold text-slate-700 mb-1">From *</label>
+          <input type="text" id="teFrom" placeholder="e.g., Gadala" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+        </div>
+        <div>
+          <label for="teTo" class="block text-xs font-semibold text-slate-700 mb-1">To *</label>
+          <input type="text" id="teTo" placeholder="e.g., Bhanu School" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+        </div>
+      </div>
+      <div>
+        <label for="teFee" class="block text-xs font-semibold text-slate-700 mb-1">Transport Fee Price (₹) *</label>
+        <input type="number" id="teFee" min="0" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm font-bold outline-none" />
+      </div>
+      <div>
+        <label for="teNote" class="block text-xs font-semibold text-slate-700 mb-1">Route / Bus Note</label>
+        <input type="text" id="teNote" placeholder="e.g., Bus #2, Stop near temple" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none" />
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeTransportEditModal()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancel</button>
+        <button type="button" onclick="saveTransportEdit()" class="flex-1 bg-indigo-900 text-white font-bold py-2.5 rounded-xl text-xs">Save Transport</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARENT REMINDER MODAL -->
+  <div id="reminderModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-xl space-y-3 border border-rose-200">
+      <h3 class="text-base font-extrabold text-rose-950">📩 Send Fee &amp; Transport Reminder</h3>
+      <p id="remStudentInfo" class="text-xs text-slate-600 font-semibold"></p>
+      <div>
+        <label for="remParentMobile" class="block text-xs font-semibold text-slate-700 mb-1">Parent Mobile Number *</label>
+        <input type="tel" id="remParentMobile" placeholder="9849800385" class="w-full p-2.5 border-2 border-rose-200 rounded-xl text-sm font-bold outline-none" />
+      </div>
+      <div>
+        <label for="remMessageText" class="block text-xs font-semibold text-slate-700 mb-1">Reminder Message</label>
+        <textarea id="remMessageText" rows="5" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs outline-none"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="sendWhatsAppReminder()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl text-xs">
+          💬 WhatsApp Send
+        </button>
+        <button type="button" onclick="sendSmsReminder()" class="bg-indigo-900 hover:bg-indigo-800 text-white font-extrabold py-2.5 rounded-xl text-xs">
+          ✉️ SMS Send
+        </button>
+      </div>
+      <button type="button" onclick="closeReminderModal()" class="w-full bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">Close</button>
+    </div>
+  </div>
+
+  <!-- REMOVE STUDENT CONFIRMATION MODAL -->
+  <div id="removeStudentModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-sm shadow-2xl space-y-3 border-2 border-rose-300">
+      <h3 class="text-base font-extrabold text-rose-700">🗑️ Remove the Student Data</h3>
+      <p id="removeStudentWarningText" class="text-xs text-slate-700 leading-relaxed"></p>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeRemoveStudentModal()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Cancel</button>
+        <button type="button" onclick="confirmRemoveStudentData()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-2.5 rounded-xl text-xs">Remove Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT BILL MODAL -->
+  <div id="printModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-900 rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
+      <button type="button" onclick="closePrintModal()" class="absolute top-4 right-4 text-slate-400 font-bold text-lg">✕</button>
+      <div id="printableReceipt" class="space-y-3 pt-2 text-xs">
+        <div class="text-center border-b border-dashed pb-2.5">
+          <div class="inline-block bg-indigo-900 text-amber-400 font-black px-2.5 py-0.5 rounded-full mb-1">BHANU PUBLIC SCHOOL</div>
+          <h2 class="text-sm font-extrabold">STUDENT FEE &amp; TRANSPORT BILL</h2>
+          <p class="text-[10px] text-slate-500">Gadala, Rajahmundry</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-50 p-3 rounded-xl border">
+          <div>Bill / Receipt: <strong id="recReceiptNo"></strong></div>
+          <div>Date: <strong id="recDate"></strong></div>
+          <div>Student: <strong id="recName"></strong></div>
+          <div>Class &amp; Roll: <strong id="recClass"></strong></div>
+          <div>Parent: <strong id="recParent"></strong></div>
+          <div>Mobile: <strong id="recMobile"></strong></div>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border space-y-1">
+          <div class="flex justify-between"><span>Tuition Fee:</span><strong id="recTuitionFee"></strong></div>
+          <div class="flex justify-between"><span>Extra Additional Charges:</span><strong id="recExtraFee"></strong></div>
+          <div class="flex justify-between"><span>Transport Fee (<span id="recRoute"></span>):</span><strong id="recTransportFee"></strong></div>
+          <div class="flex justify-between border-t pt-1"><span>Grand Total Bill:</span><strong id="recTotal" class="text-indigo-950"></strong></div>
+        </div>
+        <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200 flex justify-between items-center">
+          <div>
+            <div>Fee Paid: <strong id="recFeePaid" class="text-emerald-700"></strong></div>
+            <div>Transport Paid (-): <strong id="recTransportPaid" class="text-rose-600"></strong></div>
+            <div>Total Paid: <strong id="recAmount" class="text-emerald-700"></strong></div>
+          </div>
+          <div class="text-right">
+            <div>Balance Due:</div>
+            <strong id="recDue" class="text-rose-600 text-sm"></strong>
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2.5 mt-4">
+        <button type="button" onclick="closePrintModal()" class="flex-1 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Close</button>
+        <button type="button" onclick="window.print()" class="flex-1 bg-indigo-900 text-white font-bold py-2.5 rounded-xl text-xs">🖨️ Print Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="classSuggestionsList">
+    <option value="Nursery"></option><option value="LKG"></option><option value="UKG"></option>
+    <option value="1st Class"></option><option value="2nd Class"></option><option value="3rd Class"></option>
+    <option value="4th Class"></option><option value="5th Class"></option><option value="6th Class"></option>
+    <option value="7th Class"></option><option value="8th Class"></option><option value="9th Class"></option>
+    <option value="10th Class"></option><option value="Inter 1st Year"></option><option value="Inter 2nd Year"></option>
+  </datalist>
+
+  <script>
+    const defaultStudents = [
+      {
+        id: 1,
+        name: "K. Sai Charan",
+        class: "10th Class",
+        roll: "BPS-1001",
+        parent: "K. Srinivas Rao",
+        mobile: "9849800385",
+        address: "Gadala, Rajahmundry",
+        tuitionFee: 24000,
+        tuitionPaid: 16000,
+        extraCharges: 1500,
+        extraChargesList: [
+          { id: "EC-1", date: "2026-04-10", title: "Books & Uniform Kit", amount: 1500 }
+        ],
+        transportFee: 20000,
+        transportPaid: 14000,
+        transportRoute: { from: "Gadala", to: "Bhanu Public School", note: "Bus #3 - Morning 8:05 AM" },
+        feePaymentHistory: [
+          { receiptNo: "FEE-5001", date: "2026-04-10", amount: 16000, category: "Tuition Fee", mode: "Cash", note: "Term 1 Tuition" }
+        ],
+        transportPaymentHistory: [
+          { receiptNo: "TRN-101", date: "2026-06-15", amount: 14000, mode: "UPI / PhonePe / GPay", note: "Paid 14,000 against transport fee" }
+        ]
+      },
+      {
+        id: 2,
+        name: "P. Naga Lahari",
+        class: "9th Class",
+        roll: "BPS-902",
+        parent: "P. Satyanarayana",
+        mobile: "9490123456",
+        address: "Main Road, Gadala",
+        tuitionFee: 22000,
+        tuitionPaid: 22000,
+        extraCharges: 0,
+        extraChargesList: [],
+        transportFee: 8000,
+        transportPaid: 4000,
+        transportRoute: { from: "Main Road, Gadala", to: "Bhanu Public School", note: "Bus #1" },
+        feePaymentHistory: [
+          { receiptNo: "FEE-5002", date: "2026-04-12", amount: 22000, category: "Tuition Fee", mode: "UPI / PhonePe / GPay", note: "Full Tuition" }
+        ],
+        transportPaymentHistory: [
+          { receiptNo: "TRN-102", date: "2026-05-02", amount: 4000, mode: "Cash", note: "First bus installment" }
+        ]
+      },
+      {
+        id: 3,
+        name: "M. Vamsi Krishna",
+        class: "8th Class",
+        roll: "BPS-803",
+        parent: "M. Ramu",
+        mobile: "9123456789",
+        address: "School Area, Gadala",
+        tuitionFee: 24000,
+        tuitionPaid: 12000,
+        extraCharges: 800,
+        extraChargesList: [
+          { id: "EC-2", date: "2026-05-01", title: "Lab & Exam Fee", amount: 800 }
+        ],
+        transportFee: 0,
+        transportPaid: 0,
+        transportRoute: { from: "Walking / Self", to: "Bhanu Public School", note: "No bus required" },
+        feePaymentHistory: [
+          { receiptNo: "FEE-5003", date: "2026-05-01", amount: 12000, category: "Tuition Fee", mode: "Cash", note: "Term 1" }
+        ],
+        transportPaymentHistory: []
+      }
+    ];
+
+    function normalizeStudent(s) {
+      const tuitionFee = Number(s.tuitionFee) || 0;
+      const transportFee = Number(s.transportFee) || 0;
+      const extraChargesList = Array.isArray(s.extraChargesList) ? s.extraChargesList : [];
+      const extraCharges = typeof s.extraCharges === "number" && !isNaN(s.extraCharges)
+        ? Number(s.extraCharges)
+        : extraChargesList.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+
+      let feePaymentHistory = Array.isArray(s.feePaymentHistory) ? s.feePaymentHistory : [];
+      let transportPaymentHistory = Array.isArray(s.transportPaymentHistory) ? s.transportPaymentHistory : [];
+
+      if (!feePaymentHistory.length && !transportPaymentHistory.length && Array.isArray(s.history)) {
+        s.history.forEach(h => {
+          if (String(h.category || "").toLowerCase().includes("transport")) {
+            transportPaymentHistory.push(h);
+          } else {
+            feePaymentHistory.push({ ...h, category: h.category || "Tuition Fee" });
+          }
+        });
+      }
+
+      const derivedTrPaid = transportPaymentHistory.reduce((acc, h) => acc + (Number(h.amount) || 0), 0);
+      const transportPaid = typeof s.transportPaid === "number" && !isNaN(s.transportPaid) ? Number(s.transportPaid) : derivedTrPaid;
+
+      const derivedFeePaid = feePaymentHistory.reduce((acc, h) => acc + (Number(h.amount) || 0), 0);
+      const tuitionPaid = typeof s.tuitionPaid === "number" && !isNaN(s.tuitionPaid)
+        ? Number(s.tuitionPaid)
+        : (derivedFeePaid > 0 ? derivedFeePaid : Math.max(0, (Number(s.paidFee) || 0) - transportPaid));
+
+      const routeObj = s.transportRoute && typeof s.transportRoute === "object"
+        ? s.transportRoute
+        : { from: s.routeFrom || "Gadala", to: s.routeTo || "Bhanu Public School", note: s.routeNote || "" };
+
+      const totalFee = tuitionFee + extraCharges + transportFee;
+      const paidFee = tuitionPaid + transportPaid;
+
+      return {
+        ...s,
+        id: s.id || Date.now() + Math.floor(Math.random() * 10000),
+        name: String(s.name || ""),
+        class: String(s.class || ""),
+        roll: String(s.roll || ""),
+        parent: String(s.parent || ""),
+        mobile: String(s.mobile || ""),
+        address: String(s.address || ""),
+        tuitionFee,
+        tuitionPaid,
+        extraCharges,
+        extraChargesList,
+        transportFee,
+        transportPaid,
+        totalFee,
+        paidFee,
+        transportRoute: {
+          from: String(routeObj.from || "Not set"),
+          to: String(routeObj.to || "Bhanu Public School"),
+          note: String(routeObj.note || "")
+        },
+        feePaymentHistory,
+        transportPaymentHistory
+      };
+    }
+
+    let students = [];
+    try {
+      const raw = localStorage.getItem("bps_students_v5");
+      if (raw) {
+        students = JSON.parse(raw);
+      } else {
+        const prev = localStorage.getItem("bps_students_v4");
+        students = prev ? JSON.parse(prev) : JSON.parse(JSON.stringify(defaultStudents));
+      }
+      if (!Array.isArray(students)) students = JSON.parse(JSON.stringify(defaultStudents));
+    } catch (e) {
+      students = JSON.parse(JSON.stringify(defaultStudents));
+    }
+    students = students.map(normalizeStudent);
+
+    let isDirectoryRevealed = false;
+    let currentFeeFilter = "all";
+    let historyCategoryFilter = "fee";
+    let openTransportIds = new Set();
+    let openStudentHistoryIds = new Set();
+
+    let activePayStudentId = null;
+    let activeExtraChargeStudentId = null;
+    let activeTransportPayStudentId = null;
+    let activeTransportEditStudentId = null;
+    let activeReminderStudentId = null;
+    let activeRemoveStudentId = null;
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMsg").textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+    function hideToast() {
+      document.getElementById("toastBox").classList.add("hidden");
+    }
+
+    function saveData() {
+      students = students.map(normalizeStudent);
+      localStorage.setItem("bps_students_v5", JSON.stringify(students));
+  
+    // Dynamic PWA Manifest, App Icon & Install Shortcut Support
+    let deferredInstallPrompt = null;
+
+    function createBpsAppIconDataUrl(size = 512) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#090d16");
+      grad.addColorStop(0.55, "#1e1b4b");
+      grad.addColorStop(1, "#581c87");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = size * 0.04;
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.34, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = `900 ${Math.round(size * 0.19)}px Inter, Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("BPS", size / 2, size * 0.46);
+
+      ctx.fillStyle = "#e0e7ff";
+      ctx.font = `700 ${Math.round(size * 0.085)}px Inter, Arial, sans-serif`;
+      ctx.fillText("ERP", size / 2, size * 0.65);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function setupDynamicPwaManifest() {
+      try {
+        const icon192 = createBpsAppIconDataUrl(192);
+        const icon512 = createBpsAppIconDataUrl(512);
+        const appleLink = document.getElementById("bpsAppleIcon");
+        if (appleLink) appleLink.href = icon192;
+
+        const manifestObj = {
+          name: "Bhanu Public School ERP",
+          short_name: "Bhanu ERP",
+          description: "Student, Fee, Extra Charges & Transport ERP",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#f7f6fc",
+          theme_color: "#1e1b4b",
+          icons: [
+            { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        const manifestUrl = URL.createObjectURL(blob);
+        const manifestLink = document.getElementById("bpsManifestLink");
+        if (manifestLink) manifestLink.href = manifestUrl;
+
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+          const swCode = `
+            self.addEventListener("install", (e) => { self.skipWaiting(); });
+            self.addEventListener("activate", (e) => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener("fetch", (e) => {});
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (err) {}
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const statusEl = document.getElementById("installAppStatusText");
+      if (statusEl) statusEl.textContent = "Tap Install App to add shortcut directly to your device";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      showToast("Bhanu ERP installed as app shortcut!");
+    });
+
+    function downloadAppShortcutFile() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const fileBlob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(fileBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Bhanu_Public_School_ERP_App.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          if (choice && choice.outcome === "accepted") {
+            showToast("App shortcut installed!");
+            return;
+          }
+        } catch (e) {}
+      }
+      downloadAppShortcutFile();
+      showToast("Shortcut file downloaded! Also use Browser Menu → Add to Home Screen.");
+    }
+
+    setupDynamicPwaManifest();
+
+    syncClassFilterOptions();
+      updateStats();
+    }
+
+    function canonicalClass(v) {
+      return String(v || "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+
+    const ALL_SCHOOL_CLASSES = [
+      "Nursery", "LKG", "UKG",
+      "1st Class", "2nd Class", "3rd Class", "4th Class", "5th Class",
+      "6th Class", "7th Class", "8th Class", "9th Class", "10th Class",
+      "Inter 1st Year", "Inter 2nd Year"
+    ];
+
+    function getClassOrderIndex(clsName) {
+      const target = canonicalClass(clsName);
+      const idx = ALL_SCHOOL_CLASSES.findIndex(c => canonicalClass(c) === target);
+      return idx === -1 ? 999 : idx;
+    }
+
+    function syncClassFilterOptions() {
+      const sel = document.getElementById("studentClassFilter");
+      if (!sel) return;
+      const cur = sel.value || "ALL";
+      const customClasses = Array.from(new Set(students.map(s => s.class).filter(Boolean)));
+      const mergedMap = new Map();
+      ALL_SCHOOL_CLASSES.forEach(c => mergedMap.set(canonicalClass(c), c));
+      customClasses.forEach(c => {
+        const key = canonicalClass(c);
+        if (!mergedMap.has(key)) mergedMap.set(key, c);
+      });
+      const classes = Array.from(mergedMap.values()).sort((a, b) => {
+        const ia = getClassOrderIndex(a);
+        const ib = getClassOrderIndex(b);
+        if (ia !== ib) return ia - ib;
+        return a.localeCompare(b);
+      });
+      sel.innerHTML = `<option value="ALL">All Classes (${students.length})</option>` +
+        classes.map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.value = classes.includes(cur) ? cur : "ALL";
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
+      document.getElementById("view-" + tab)?.classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.className = btn.dataset.tab === tab
+          ? "nav-btn flex flex-col items-center text-indigo-900 font-bold text-[11px] gap-1"
+          : "nav-btn flex flex-col items-center text-slate-400 font-semibold text-[11px] gap-1";
+      });
+      if (tab === "transactions") renderAllTransactions();
+      if (tab === "add") updateAddGrandTotalPreview();
+    }
+
+    function handleSearchInput() {
+      const val = document.getElementById("searchInput").value;
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", val.length === 0);
+      if (!isDirectoryRevealed && val.trim().length > 0) {
+        revealDirectory("all", true);
+      } else if (isDirectoryRevealed) {
+        applyStudentFilters();
+      }
+    }
+
+    function clearSearchInput() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      applyStudentFilters();
+    }
+
+    function revealDirectory(mode = "all", fromTyping = false) {
+      isDirectoryRevealed = true;
+      document.getElementById("initialQuickActions").classList.add("hidden");
+      document.getElementById("expandedDirectorySection").classList.remove("hidden");
+      document.getElementById("resetSearchModeBtn").classList.remove("hidden");
+      document.getElementById("launchModeBadge").textContent = fromTyping ? "Live Search" : "Directory";
+      setFeeFilter(mode);
+    }
+
+    function resetToFocusSearch() {
+      isDirectoryRevealed = false;
+      currentFeeFilter = "all";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      document.getElementById("expandedDirectorySection").classList.add("hidden");
+      document.getElementById("initialQuickActions").classList.remove("hidden");
+      document.getElementById("resetSearchModeBtn").classList.add("hidden");
+      document.getElementById("launchModeBadge").textContent = "Quick Lookup";
+      switchTab("search");
+    }
+
+    function setFeeFilter(mode) {
+      currentFeeFilter = mode;
+      document.querySelectorAll(".fee-filter-btn").forEach(b => {
+        b.className = "fee-filter-btn flex-1 py-2 px-2 rounded-lg text-[11px] font-bold text-slate-600";
+      });
+      const active = document.getElementById("filterBtn-" + mode);
+      if (active) {
+        active.className = `fee-filter-btn flex-1 py-2 px-2 rounded-lg text-[11px] font-bold ${
+          mode === "due" ? "bg-rose-600" : mode === "paid" ? "bg-emerald-600" : "bg-indigo-900"
+        } text-white`;
+      }
+      applyStudentFilters();
+    }
+
+    function setHistoryCategoryFilter(cat) {
+      historyCategoryFilter = cat;
+      document.getElementById("histTab-fee").className = cat === "fee"
+        ? "hist-cat-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-indigo-900 text-white"
+        : "hist-cat-btn py-2 px-2 rounded-lg text-[11px] font-bold text-slate-600";
+      document.getElementById("histTab-transport").className = cat === "transport"
+        ? "hist-cat-btn py-2 px-2 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950"
+        : "hist-cat-btn py-2 px-2 rounded-lg text-[11px] font-bold text-slate-600";
+      renderAllTransactions();
+    }
+
+    function updateStats() {
+      let col = 0, due = 0, dueCnt = 0, paidCnt = 0;
+      students.forEach(s => {
+        const t = Number(s.totalFee) || 0;
+        const p = Number(s.paidFee) || 0;
+        const d = Math.max(0, t - p);
+        col += p; due += d;
+        if (d > 0) dueCnt++; else paidCnt++;
+      });
+      document.getElementById("statTotal").textContent = students.length;
+      document.getElementById("statCollected").textContent = "₹" + col.toLocaleString("en-IN");
+      document.getElementById("statDue").textContent = "₹" + due.toLocaleString("en-IN");
+      document.getElementById("countAll").textContent = students.length;
+      document.getElementById("countDue").textContent = dueCnt;
+      document.getElementById("countPaid").textContent = paidCnt;
+    }
+
+    function applyStudentFilters() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const cls = document.getElementById("studentClassFilter").value;
+      const list = students.filter(s => {
+        const matchQ = !q ||
+          s.name.toLowerCase().includes(q) ||
+          s.roll.toLowerCase().includes(q) ||
+          s.mobile.includes(q) ||
+          s.class.toLowerCase().includes(q) ||
+          s.transportRoute.from.toLowerCase().includes(q) ||
+          s.transportRoute.to.toLowerCase().includes(q);
+        const matchCls = cls === "ALL" || canonicalClass(s.class) === canonicalClass(cls);
+        const due = Math.max(0, s.totalFee - s.paidFee);
+        const matchFee = currentFeeFilter === "all" || (currentFeeFilter === "due" && due > 0) || (currentFeeFilter === "paid" && due === 0);
+        return matchQ && matchCls && matchFee;
+      });
+      renderStudents(list);
+    }
+
+    function toggleTransportSection(id) {
+      if (openTransportIds.has(id)) openTransportIds.delete(id);
+      else openTransportIds.add(id);
+      applyStudentFilters();
+    }
+
+    function toggleStudentHistorySection(id) {
+      if (openStudentHistoryIds.has(id)) openStudentHistoryIds.delete(id);
+      else openStudentHistoryIds.add(id);
+      applyStudentFilters();
+    }
+
+    function renderStudents(list) {
+      const container = document.getElementById("studentContainer");
+      if (!list.length) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs">No student records found.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(s => {
+        const due = Math.max(0, s.totalFee - s.paidFee);
+        const pct = s.totalFee > 0 ? Math.min(100, Math.round((s.paidFee / s.totalFee) * 100)) : 0;
+        const tDue = Math.max(0, s.transportFee - s.transportPaid);
+        const isTransportOpen = openTransportIds.has(s.id);
+        const isHistoryOpen = openStudentHistoryIds.has(s.id);
+
+        const feeHistHtml = s.feePaymentHistory.length
+          ? s.feePaymentHistory.map(h => `
+              <div class="flex items-center justify-between bg-indigo-50/70 border border-indigo-100 rounded-lg px-2.5 py-1.5 text-[11px]">
+                <div>
+                  <span class="font-bold text-slate-800">${h.date}</span>
+                  <span class="text-slate-500"> • ${h.mode}</span>
+                  ${h.note ? `<div class="text-[10px] text-slate-500">${h.note} (${h.receiptNo})</div>` : ""}
+                </div>
+                <span class="font-extrabold text-emerald-700">+₹${Number(h.amount).toLocaleString("en-IN")}</span>
+              </div>
+            `).join("")
+          : `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-lg p-2">No fee payments recorded yet.</div>`;
+
+        const extraHistHtml = s.extraChargesList.length
+          ? s.extraChargesList.map(e => `
+              <div class="flex items-center justify-between bg-purple-50/80 border border-purple-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+                <div>
+                  <span class="font-bold text-purple-950">${e.title}</span>
+                  <span class="text-slate-500"> • ${e.date}</span>
+                </div>
+                <span class="font-extrabold text-purple-800">+₹${Number(e.amount).toLocaleString("en-IN")}</span>
+              </div>
+            `).join("")
+          : `<div class="text-[11px] text-slate-400 bg-slate-50 rounded-lg p-2">No extra additional charges added.</div>`;
+
+        const tHistHtml = s.transportPaymentHistory.length
+          ? s.transportPaymentHistory.map(h => `
+              <div class="flex items-center justify-between bg-white border border-amber-200/80 rounded-lg px-2.5 py-1.5 text-[11px]">
+                <div>
+                  <span class="font-bold text-slate-800">Date: ${h.date}</span>
+                  <span class="text-slate-500"> • ${h.mode}</span>
+                  ${h.note ? `<div class="text-[10px] text-slate-500">${h.note} (${h.receiptNo})</div>` : ""}
+                </div>
+                <span class="font-extrabold text-rose-600">-₹${Number(h.amount).toLocaleString("en-IN")}</span>
+              </div>
+            `).join("")
+          : `<div class="text-[11px] text-slate-500 bg-white/70 rounded-lg p-2 border border-amber-100">No transport payments recorded yet.</div>`;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="bg-indigo-50 text-indigo-900 text-[10px] font-bold px-2 py-0.5 rounded">${s.class}</span>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">${s.name}</h3>
+                <p class="text-[11px] text-slate-500">Roll: <strong>${s.roll}</strong> • Parent: ${s.parent} (${s.mobile || "No mobile"})</p>
+                <p class="text-[11px] text-slate-600 mt-0.5">Tuition: <strong>₹${Number(s.tuitionFee).toLocaleString("en-IN")}</strong> • Extra: <strong class="text-purple-800">₹${Number(s.extraCharges).toLocaleString("en-IN")}</strong> • Transport: <strong class="text-amber-900">₹${Number(s.transportFee).toLocaleString("en-IN")}</strong></p>
+                <p class="text-[11px] text-amber-900 font-semibold mt-0.5">🚌 Route: ${s.transportRoute.from} → ${s.transportRoute.to}</p>
+              </div>
+              <span class="${due === 0 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"} text-[10px] font-extrabold px-2 py-0.5 rounded-full whitespace-nowrap">
+                ${due === 0 ? "PAID FULL ✓" : "DUE: ₹" + due.toLocaleString("en-IN")}
+              </span>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span>Paid: <strong class="text-emerald-600">₹${Number(s.paidFee).toLocaleString("en-IN")}</strong> / ₹${Number(s.totalFee).toLocaleString("en-IN")}</span>
+                <span class="text-indigo-900">${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-indigo-900 h-full rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <!-- Action Buttons Row 1 -->
+            <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-slate-100">
+              <button type="button" onclick="openPayModal(${s.id})" class="bg-indigo-900 hover:bg-indigo-800 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
+                + Pay Fee
+              </button>
+              <button type="button" onclick="openExtraChargeModal(${s.id})" class="bg-purple-100 hover:bg-purple-200 text-purple-950 border border-purple-300 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
+                + Add Extra Additional Charges
+              </button>
+              <button type="button" onclick="toggleTransportSection(${s.id})" class="bg-amber-100 hover:bg-amber-200 text-amber-950 px-2.5 py-1.5 rounded-lg font-extrabold text-[11px]">
+                ${isTransportOpen ? "🚌 Hide Transport ▲" : "🚌 Transport ▼"}
+              </button>
+            </div>
+
+            <!-- Action Buttons Row 2: History, Reminder, Print Bill, Remove Student Data -->
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" onclick="toggleStudentHistorySection(${s.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
+                ${isHistoryOpen ? "📜 Hide History ▲" : "📜 History ▼"}
+              </button>
+              <button type="button" onclick="openReminderModal(${s.id})" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
+                📩 Reminder
+              </button>
+              <button type="button" onclick="openStudentBillModal(${s.id})" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-2.5 py-1.5 rounded-lg font-bold text-[11px]">
+                🖨️ Print Bill
+              </button>
+              <button type="button" onclick="openRemoveStudentModal(${s.id})" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 rounded-lg font-bold text-[11px] ml-auto">
+                🗑️ Remove the Student Data
+              </button>
+            </div>
+
+            ${isHistoryOpen ? `
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-3">
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-extrabold text-indigo-950">🎓 Fee Payment History (Paid: ₹${Number(s.tuitionPaid).toLocaleString("en-IN")})</div>
+                  <div class="space-y-1.5">${feeHistHtml}</div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-extrabold text-purple-950">➕ Extra Additional Charges History (Total: ₹${Number(s.extraCharges).toLocaleString("en-IN")})</div>
+                  <div class="space-y-1.5">${extraHistHtml}</div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-extrabold text-amber-950">🚌 Transport Payment History (Minus: -₹${Number(s.transportPaid).toLocaleString("en-IN")})</div>
+                  <div class="space-y-1.5">${tHistHtml}</div>
+                </div>
+              </div>
+            ` : ""}
+
+            ${isTransportOpen ? `
+              <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold text-amber-950">🚌 Transport &amp; Route Details</div>
+                    <div class="text-xs font-bold text-slate-900 mt-0.5">📍 From: <span class="text-indigo-900">${s.transportRoute.from}</span> → To: <span class="text-indigo-900">${s.transportRoute.to}</span></div>
+                    ${s.transportRoute.note ? `<div class="text-[11px] text-slate-600 mt-0.5">Note: ${s.transportRoute.note}</div>` : ""}
+                  </div>
+                  <button type="button" onclick="openTransportEditModal(${s.id})" class="bg-white hover:bg-amber-100 text-amber-950 border border-amber-300 px-2 py-1 rounded-lg font-bold text-[10px]">
+                    ✏️ Edit Route
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 bg-white rounded-xl p-2.5 border border-amber-200 text-center text-xs">
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Transport Price</span>
+                    <strong class="text-slate-900">₹${Number(s.transportFee).toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Paid (Minus)</span>
+                    <strong class="text-rose-600 font-black">-₹${Number(s.transportPaid).toLocaleString("en-IN")}</strong>
+                  </div>
+                  <div>
+                    <span class="block text-[10px] text-slate-500">Transport Due</span>
+                    <strong class="text-indigo-900 font-black">₹${Number(tDue).toLocaleString("en-IN")}</strong>
+                  </div>
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-extrabold text-amber-950">📜 Transport Payment History</span>
+                    <button type="button" onclick="openTransportPayModal(${s.id})" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-2.5 py-1 rounded-lg text-[10px] shadow-xs">
+                      + Pay Transport (-₹)
+                    </button>
+                  </div>
+                  <div class="space-y-1.5">${tHistHtml}</div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateAddGrandTotalPreview() {
+      const tf = Number(document.getElementById("addTuitionFee")?.value) || 0;
+      const ef = Number(document.getElementById("addExtraFee")?.value) || 0;
+      const trf = Number(document.getElementById("addTransportFee")?.value) || 0;
+      const el = document.getElementById("addGrandTotalDisplay");
+      if (el) el.textContent = "₹" + (tf + ef + trf).toLocaleString("en-IN");
+    }
+
+    function handleAddNewStudent(e) {
+      e.preventDefault();
+      const tuitionFee = Number(document.getElementById("addTuitionFee").value) || 0;
+      const extraCharges = Number(document.getElementById("addExtraFee").value) || 0;
+      const tuitionPaid = Number(document.getElementById("addPaidFee").value) || 0;
+      const transportFee = Number(document.getElementById("addTransportFee").value) || 0;
+      const transportPaid = Number(document.getElementById("addTransportPaid").value) || 0;
+      const from = (document.getElementById("addRouteFrom").value || "").trim() || "Not set";
+      const to = (document.getElementById("addRouteTo").value || "").trim() || "Bhanu Public School";
+      const note = (document.getElementById("addRouteNote").value || "").trim();
+      const today = new Date().toISOString().split("T")[0];
+
+      const feePaymentHistory = [];
+      if (tuitionPaid > 0) {
+        feePaymentHistory.push({ receiptNo: "FEE-" + Math.floor(1000 + Math.random() * 9000), date: today, amount: tuitionPaid, category: "Tuition Fee", mode: "Cash", note: "Initial Tuition" });
+      }
+      const extraChargesList = [];
+      if (extraCharges > 0) {
+        extraChargesList.push({ id: "EC-" + Math.floor(1000 + Math.random() * 9000), date: today, title: "Initial Extra Charges", amount: extraCharges });
+      }
+      const transportPaymentHistory = [];
+      if (transportPaid > 0) {
+        transportPaymentHistory.push({ receiptNo: "TRN-" + Math.floor(1000 + Math.random() * 9000), date: today, amount: transportPaid, mode: "Cash", note: `Route: ${from} → ${to}` });
+      }
+
+      const newStudent = normalizeStudent({
+        id: Date.now(),
+        name: document.getElementById("addName").value.trim(),
+        class: document.getElementById("addClass").value.trim(),
+        roll: document.getElementById("addRoll").value.trim(),
+        parent: document.getElementById("addParent").value.trim(),
+        mobile: document.getElementById("addMobile").value.trim(),
+        address: document.getElementById("addAddress").value.trim(),
+        tuitionFee,
+        tuitionPaid,
+        extraCharges,
+        extraChargesList,
+        transportFee,
+        transportPaid,
+        transportRoute: { from, to, note },
+        feePaymentHistory,
+        transportPaymentHistory
+      });
+
+      students.unshift(newStudent);
+      openTransportIds.add(newStudent.id);
+      saveData();
+      document.getElementById("addStudentForm").reset();
+      updateAddGrandTotalPreview();
+      showToast("Student record saved!");
+      switchTab("search");
+      revealDirectory("all");
+    }
+
+    function openPayModal(id) {
+      activePayStudentId = id;
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("modalTitle").textContent = `Pay Tuition Fee: ${s.name}`;
+      document.getElementById("modalSubtitle").textContent = `${s.class} • Roll: ${s.roll}`;
+      document.getElementById("modalNewPayment").value = "";
+      document.getElementById("modalPayDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("modalPayNote").value = "";
+      document.getElementById("payModal").classList.remove("hidden");
+      document.getElementById("payModal").classList.add("flex");
+    }
+
+    function closePayModal() {
+      document.getElementById("payModal").classList.add("hidden");
+      document.getElementById("payModal").classList.remove("flex");
+      activePayStudentId = null;
+    }
+
+    function saveFeeUpdate() {
+      const s = students.find(x => x.id === activePayStudentId);
+      if (!s) return;
+      const amt = Number(document.getElementById("modalNewPayment").value);
+      if (!amt || amt <= 0) { showToast("Enter a valid amount."); return; }
+      const date = document.getElementById("modalPayDate").value || new Date().toISOString().split("T")[0];
+      const mode = document.getElementById("modalPayMode").value;
+      const note = document.getElementById("modalPayNote").value.trim() || "Tuition Payment";
+      s.tuitionPaid = Number(s.tuitionPaid) + amt;
+      const txn = { receiptNo: "FEE-" + Math.floor(1000 + Math.random() * 9000), date, amount: amt, category: "Tuition Fee", mode, note };
+      s.feePaymentHistory.unshift(txn);
+      openStudentHistoryIds.add(s.id);
+      saveData();
+      applyStudentFilters();
+      renderAllTransactions();
+      closePayModal();
+      openPrintModal(s, txn);
+    }
+
+    function openExtraChargeModal(id) {
+      activeExtraChargeStudentId = id;
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("extraChargeSubtitle").textContent = `${s.name} (${s.class}) • Current Extra: ₹${Number(s.extraCharges).toLocaleString("en-IN")}`;
+      document.getElementById("extraChargeTitle").value = "";
+      document.getElementById("extraChargeAmount").value = "";
+      document.getElementById("extraChargeDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("extraChargeModal").classList.remove("hidden");
+      document.getElementById("extraChargeModal").classList.add("flex");
+    }
+
+    function closeExtraChargeModal() {
+      document.getElementById("extraChargeModal").classList.add("hidden");
+      document.getElementById("extraChargeModal").classList.remove("flex");
+      activeExtraChargeStudentId = null;
+    }
+
+    function saveExtraCharge() {
+      const s = students.find(x => x.id === activeExtraChargeStudentId);
+      if (!s) return;
+      const title = (document.getElementById("extraChargeTitle").value || "").trim() || "Extra Additional Charge";
+      const amt = Number(document.getElementById("extraChargeAmount").value);
+      if (!amt || amt <= 0) { showToast("Enter extra charge amount."); return; }
+      const date = document.getElementById("extraChargeDate").value || new Date().toISOString().split("T")[0];
+      s.extraCharges = Number(s.extraCharges) + amt;
+      s.extraChargesList.unshift({ id: "EC-" + Math.floor(1000 + Math.random() * 9000), date, title, amount: amt });
+      openStudentHistoryIds.add(s.id);
+      saveData();
+      applyStudentFilters();
+      closeExtraChargeModal();
+      showToast(`Added +₹${amt.toLocaleString("en-IN")} (${title})`);
+    }
+
+    function openTransportPayModal(id) {
+      activeTransportPayStudentId = id;
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      const tDue = Math.max(0, s.transportFee - s.transportPaid);
+      document.getElementById("transportPaySubtitle").textContent = `${s.name} • Route: ${s.transportRoute.from} → ${s.transportRoute.to}`;
+      document.getElementById("tpTotalVal").textContent = "₹" + Number(s.transportFee).toLocaleString("en-IN");
+      document.getElementById("tpPaidVal").textContent = "-₹" + Number(s.transportPaid).toLocaleString("en-IN");
+      document.getElementById("tpDueVal").textContent = "₹" + Number(tDue).toLocaleString("en-IN");
+      document.getElementById("tpAmount").value = "";
+      document.getElementById("tpDate").value = new Date().toISOString().split("T")[0];
+      document.getElementById("tpNote").value = "";
+      document.getElementById("transportPayModal").classList.remove("hidden");
+      document.getElementById("transportPayModal").classList.add("flex");
+    }
+
+    function closeTransportPayModal() {
+      document.getElementById("transportPayModal").classList.add("hidden");
+      document.getElementById("transportPayModal").classList.remove("flex");
+      activeTransportPayStudentId = null;
+    }
+
+    function saveTransportPayment() {
+      const s = students.find(x => x.id === activeTransportPayStudentId);
+      if (!s) return;
+      const amt = Number(document.getElementById("tpAmount").value);
+      if (!amt || amt <= 0) { showToast("Enter transport payment amount."); return; }
+      const date = document.getElementById("tpDate").value || new Date().toISOString().split("T")[0];
+      const mode = document.getElementById("tpMode").value;
+      const note = document.getElementById("tpNote").value.trim() || `Transport (${s.transportRoute.from} → ${s.transportRoute.to})`;
+      const recNo = "TRN-" + Math.floor(1000 + Math.random() * 9000);
+
+      s.transportPaid = Number(s.transportPaid) + amt;
+      const tEntry = { receiptNo: recNo, date, amount: amt, mode, note, route: `${s.transportRoute.from} → ${s.transportRoute.to}` };
+      s.transportPaymentHistory.unshift(tEntry);
+      openTransportIds.add(s.id);
+      openStudentHistoryIds.add(s.id);
+
+      saveData();
+      applyStudentFilters();
+      renderAllTransactions();
+      closeTransportPayModal();
+      showToast(`Deducted -₹${amt.toLocaleString("en-IN")} on ${date}`);
+    }
+
+    function openTransportEditModal(id) {
+      activeTransportEditStudentId = id;
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("teSubtitle").textContent = `${s.name} (${s.class})`;
+      document.getElementById("teFrom").value = s.transportRoute.from;
+      document.getElementById("teTo").value = s.transportRoute.to;
+      document.getElementById("teFee").value = s.transportFee;
+      document.getElementById("teNote").value = s.transportRoute.note;
+      document.getElementById("transportEditModal").classList.remove("hidden");
+      document.getElementById("transportEditModal").classList.add("flex");
+    }
+
+    function closeTransportEditModal() {
+      document.getElementById("transportEditModal").classList.add("hidden");
+      document.getElementById("transportEditModal").classList.remove("flex");
+      activeTransportEditStudentId = null;
+    }
+
+    function saveTransportEdit() {
+      const s = students.find(x => x.id === activeTransportEditStudentId);
+      if (!s) return;
+      s.transportRoute = {
+        from: (document.getElementById("teFrom").value || "").trim() || "Not set",
+        to: (document.getElementById("teTo").value || "").trim() || "Bhanu Public School",
+        note: (document.getElementById("teNote").value || "").trim()
+      };
+      s.transportFee = Number(document.getElementById("teFee").value) || 0;
+      openTransportIds.add(s.id);
+      saveData();
+      applyStudentFilters();
+      closeTransportEditModal();
+      showToast("Transport route & fee updated!");
+    }
+
+    function buildReminderMessage(s) {
+      const due = Math.max(0, s.totalFee - s.paidFee);
+      return `Namaskaram ${s.parent || "Parent"}, Reminder from Bhanu Public School for ${s.name} (${s.class}, Roll: ${s.roll}). Total Fee: ₹${Number(s.totalFee).toLocaleString("en-IN")}, Paid: ₹${Number(s.paidFee).toLocaleString("en-IN")}, Balance Due: ₹${due.toLocaleString("en-IN")}. Please clear the due soon.`;
+    }
+
+    function openReminderModal(id) {
+      activeReminderStudentId = id;
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("remStudentInfo").textContent = `Student: ${s.name} (${s.class}) • Parent: ${s.parent}`;
+      document.getElementById("remParentMobile").value = s.mobile || "";
+      document.getElementById("remMessageText").value = buildReminderMessage(s);
+      document.getElementById("reminderModal").classList.remove("hidden");
+      document.getElementById("reminderModal").classList.add("flex");
+    }
+
+    function closeReminderModal() {
+      document.getElementById("reminderModal").classList.add("hidden");
+      document.getElementById("reminderModal").classList.remove("flex");
+      activeReminderStudentId = null;
+    }
+
+    function cleanPhoneForMessaging(rawPhone) {
+      let digits = String(rawPhone || "").replace(/\D/g, "");
+      if (digits.length === 10) digits = "91" + digits;
+      return digits;
+    }
+
+    function sendWhatsAppReminder() {
+      const phone = cleanPhoneForMessaging(document.getElementById("remParentMobile").value);
+      const msg = document.getElementById("remMessageText").value.trim();
+      if (!phone) { showToast("Enter parent mobile number."); return; }
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      showToast("Opening WhatsApp reminder...");
+    }
+
+    function sendSmsReminder() {
+      const phone = cleanPhoneForMessaging(document.getElementById("remParentMobile").value);
+      const msg = document.getElementById("remMessageText").value.trim();
+      if (!phone) { showToast("Enter parent mobile number."); return; }
+      const url = `sms:+${phone}?body=${encodeURIComponent(msg)}`;
+      window.location.href = url;
+      showToast("Opening SMS app...");
+    }
+
+    function openRemoveStudentModal(id) {
+      activeRemoveStudentId = id;
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("removeStudentWarningText").innerHTML =
+        `Are you sure you want to permanently remove <strong>${s.name}</strong> (${s.class}, Roll: <strong>${s.roll}</strong>) along with fee, extra charges, and transport records?`;
+      document.getElementById("removeStudentModal").classList.remove("hidden");
+      document.getElementById("removeStudentModal").classList.add("flex");
+    }
+
+    function closeRemoveStudentModal() {
+      document.getElementById("removeStudentModal").classList.add("hidden");
+      document.getElementById("removeStudentModal").classList.remove("flex");
+      activeRemoveStudentId = null;
+    }
+
+    function confirmRemoveStudentData() {
+      if (!activeRemoveStudentId) return;
+      const target = students.find(x => x.id === activeRemoveStudentId);
+      students = students.filter(x => x.id !== activeRemoveStudentId);
+      openTransportIds.delete(activeRemoveStudentId);
+      openStudentHistoryIds.delete(activeRemoveStudentId);
+      closeRemoveStudentModal();
+      saveData();
+      applyStudentFilters();
+      renderAllTransactions();
+      showToast(`Removed ${target ? target.name : "student"} data.`);
+    }
+
+    function openStudentBillModal(id) {
+      const s = students.find(x => x.id === id);
+      if (!s) return;
+      const latestTxn = s.feePaymentHistory[0] || s.transportPaymentHistory[0] || {
+        receiptNo: "BILL-" + s.roll,
+        date: new Date().toISOString().split("T")[0]
+      };
+      openPrintModal(s, latestTxn);
+    }
+
+    function openPrintModal(s, txn) {
+      document.getElementById("recReceiptNo").textContent = txn.receiptNo || ("BILL-" + s.roll);
+      document.getElementById("recDate").textContent = txn.date || new Date().toISOString().split("T")[0];
+      document.getElementById("recName").textContent = s.name;
+      document.getElementById("recClass").textContent = `${s.class} (${s.roll})`;
+      document.getElementById("recParent").textContent = s.parent || "-";
+      document.getElementById("recMobile").textContent = s.mobile || "-";
+      document.getElementById("recTuitionFee").textContent = "₹" + Number(s.tuitionFee).toLocaleString("en-IN");
+      document.getElementById("recExtraFee").textContent = "₹" + Number(s.extraCharges).toLocaleString("en-IN");
+      document.getElementById("recRoute").textContent = `${s.transportRoute.from} → ${s.transportRoute.to}`;
+      document.getElementById("recTransportFee").textContent = "₹" + Number(s.transportFee).toLocaleString("en-IN");
+      document.getElementById("recTotal").textContent = "₹" + Number(s.totalFee).toLocaleString("en-IN");
+      document.getElementById("recFeePaid").textContent = "₹" + Number(s.tuitionPaid).toLocaleString("en-IN");
+      document.getElementById("recTransportPaid").textContent = "-₹" + Number(s.transportPaid).toLocaleString("en-IN");
+      document.getElementById("recAmount").textContent = "₹" + Number(s.paidFee).toLocaleString("en-IN");
+      document.getElementById("recDue").textContent = "₹" + Math.max(0, s.totalFee - s.paidFee).toLocaleString("en-IN");
+      document.getElementById("printModal").classList.remove("hidden");
+      document.getElementById("printModal").classList.add("flex");
+    }
+
+    function closePrintModal() {
+      document.getElementById("printModal").classList.add("hidden");
+      document.getElementById("printModal").classList.remove("flex");
+    }
+
+    function renderAllTransactions() {
+      const rows = [];
+      students.forEach(s => {
+        const routeStr = `${s.transportRoute.from} → ${s.transportRoute.to}`;
+        if (historyCategoryFilter === "transport") {
+          (s.transportPaymentHistory || []).forEach(h => {
+            rows.push({
+              student: s.name,
+              cls: s.class,
+              route: h.route || routeStr,
+              isTransport: true,
+              ...h
+            });
+          });
+        } else {
+          (s.feePaymentHistory || []).forEach(h => {
+            rows.push({
+              student: s.name,
+              cls: s.class,
+              route: routeStr,
+              isTransport: false,
+              ...h
+            });
+          });
+        }
+      });
+
+      rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      const q = (document.getElementById("txnSearchInput")?.value || "").toLowerCase().trim();
+      const filtered = rows.filter(r =>
+        r.student.toLowerCase().includes(q) ||
+        String(r.receiptNo || "").toLowerCase().includes(q) ||
+        String(r.date || "").toLowerCase().includes(q) ||
+        String(r.route || "").toLowerCase().includes(q) ||
+        String(r.note || "").toLowerCase().includes(q)
+      );
+
+      const sumVal = filtered.reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
+      const labelEl = document.getElementById("historySummaryLabel");
+      const totalEl = document.getElementById("historySummaryTotal");
+      if (historyCategoryFilter === "transport") {
+        labelEl.textContent = "Total Transport Paid (Minus):";
+        totalEl.className = "font-black text-rose-600";
+        totalEl.textContent = "-₹" + sumVal.toLocaleString("en-IN");
+      } else {
+        labelEl.textContent = "Total Fee Paid:";
+        totalEl.className = "font-black text-emerald-700";
+        totalEl.textContent = "₹" + sumVal.toLocaleString("en-IN");
+      }
+
+      document.getElementById("totalTxnBadge").textContent = filtered.length + " Txns";
+      document.getElementById("allTransactionsList").innerHTML = filtered.length
+        ? filtered.map(r => `
+            <div class="bg-white p-3.5 rounded-xl border ${r.isTransport ? "border-amber-200" : "border-slate-100"} flex justify-between items-center text-xs gap-2">
+              <div>
+                <strong class="text-indigo-950 font-mono">${r.receiptNo}</strong> • <strong>${r.student}</strong> (${r.cls})
+                <div class="text-[11px] text-slate-500">Paid Date: <strong>${r.date}</strong> • ${r.mode || "Cash"}</div>
+                ${r.isTransport
+                  ? `<div class="text-[10px] text-amber-900 font-semibold mt-0.5">🚌 Route: ${r.route}${r.note ? ` • ${r.note}` : ""}</div>`
+                  : (r.note ? `<div class="text-[10px] text-slate-400 mt-0.5">${r.note}</div>` : "")}
+              </div>
+              <strong class="${r.isTransport ? "text-rose-600" : "text-emerald-600"} font-black text-sm whitespace-nowrap">
+                ${r.isTransport ? "-" : "+"}₹${Number(r.amount).toLocaleString("en-IN")}
+              </strong>
+            </div>
+          `).join("")
+        : `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 text-xs">No payment history records found.</div>`;
+    }
+
+    function buildStudentsCSV() {
+      let csv = "Roll No,Name,Class,Parent,Mobile,Route From,Route To,Tuition Fee,Extra Charges,Tuition Paid,Transport Fee,Transport Paid,Total Fee,Total Paid,Balance Due\n";
+      students.forEach(s => {
+        const due = Math.max(0, s.totalFee - s.paidFee);
+        csv += `"${s.roll}","${s.name}","${s.class}","${s.parent}","${s.mobile}","${s.transportRoute.from}","${s.transportRoute.to}",${s.tuitionFee},${s.extraCharges},${s.tuitionPaid},${s.transportFee},${s.transportPaid},${s.totalFee},${s.paidFee},${due}\n`;
+      });
+      return csv;
+    }
+
+    async function shareTheStudentData() {
+      const csvText = buildStudentsCSV();
+      const file = new File([csvText], "bhanu_students_transport_data.csv", { type: "text/csv" });
+      if (navigator.share) {
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: "Bhanu Public School Student Data", text: "Student & Transport CSV", files: [file] });
+            showToast("Shared student data!");
+            return;
+          }
+          await navigator.share({ title: "Bhanu Public School Student Data", text: csvText });
+          showToast("Shared student data!");
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(file);
+      a.download = "bhanu_students_transport_data.csv";
+      a.click();
+      showToast("CSV downloaded to share!");
+    }
+
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = "", q = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (q && line[i + 1] === '"') { cur += '"'; i++; }
+          else q = !q;
+        } else if (ch === "," && !q) {
+          out.push(cur.trim()); cur = "";
+        } else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function importFromCSV(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const raw = String(e.target.result || "").replace(/^\uFEFF/, "");
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (!lines.length) { showToast("CSV empty."); return; }
+        const firstCols = parseCSVLine(lines[0]).map(h => h.toLowerCase());
+        const hasHeader = firstCols.some(h => h.includes("roll") || h.includes("name") || h.includes("class"));
+        const rows = hasHeader ? lines.slice(1) : lines;
+        let added = 0, skipped = 0;
+        rows.forEach((line, idx) => {
+          const c = parseCSVLine(line);
+          const roll = c[0] || "";
+          const name = c[1] || "";
+          const cls = c[2] || "";
+          if (!name && !roll) return;
+          const exists = students.some(s =>
+            (roll && s.roll.trim().toLowerCase() === roll.toLowerCase()) ||
+            (!roll && s.name.trim().toLowerCase() === name.toLowerCase() && s.class.trim().toLowerCase() === cls.toLowerCase())
+          );
+          if (exists) { skipped++; return; }
+          students.push(normalizeStudent({
+            id: Date.now() + idx + Math.floor(Math.random() * 1000),
+            roll: roll || ("BPS-" + (students.length + 1001)),
+            name: name || "Student",
+            class: cls || "1st Class",
+            parent: c[3] || "",
+            mobile: c[4] || "",
+            address: "Gadala, Rajahmundry",
+            transportRoute: { from: c[5] || "Not set", to: c[6] || "Bhanu Public School", note: "" },
+            tuitionFee: Number(c[7]) || 0,
+            extraCharges: Number(c[8]) || 0,
+            tuitionPaid: Number(c[9]) || 0,
+            transportFee: Number(c[10]) || 0,
+            transportPaid: Number(c[11]) || 0,
+            feePaymentHistory: [],
+            transportPaymentHistory: [],
+            extraChargesList: []
+          }));
+          added++;
+        });
+        saveData();
+        applyStudentFilters();
+        renderAllTransactions();
+        const msg = `${added} new added, ${skipped} existing kept.`;
+        document.getElementById("csvImportStatus").textContent = msg;
+        document.getElementById("topImportStatusText").textContent = msg;
+        showToast(msg);
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function exportToCSV() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([buildStudentsCSV()], { type: "text/csv" }));
+      a.download = "bhanu_students_transport.csv";
+      a.click();
+    }
+
+    function resetDefaultData() {
+      localStorage.removeItem("bps_students_v5");
+      localStorage.removeItem("bps_students_v4");
+      location.reload();
+    }
+
+    syncClassFilterOptions();
+    updateStats();
+    renderAllTransactions();
+  </script>
+</body>
+</html>
